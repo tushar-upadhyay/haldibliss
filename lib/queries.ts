@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { Prisma } from "@prisma/client";
 import { Product } from "@/types/product";
 import { Order } from "@/types/order";
+import { unstable_noStore as noStore } from "next/cache";
 
 // ─── Price helpers ────────────────────────────────────────────────────────────
 // DB stores prices in paise; frontend uses rupees.
@@ -68,6 +69,7 @@ function mapOrder(o: DbOrder): Order {
 
 // ─── Product queries ──────────────────────────────────────────────────────────
 export async function getProducts(filters?: { category?: string }) {
+  noStore();
   const products = await prisma.product.findMany({
     where: {
       active: true,
@@ -79,6 +81,7 @@ export async function getProducts(filters?: { category?: string }) {
 }
 
 export async function getFeaturedProducts() {
+  noStore();
   const products = await prisma.product.findMany({
     where: { active: true, featured: true },
     orderBy: { createdAt: "asc" },
@@ -88,18 +91,21 @@ export async function getFeaturedProducts() {
 }
 
 export async function getProductBySlug(slug: string) {
+  noStore();
   const product = await prisma.product.findUnique({ where: { slug } });
   if (!product) return null;
   return mapProduct(product);
 }
 
 export async function getProductById(id: string) {
+  noStore();
   const product = await prisma.product.findUnique({ where: { id } });
   if (!product) return null;
   return mapProduct(product);
 }
 
 export async function getRelatedProducts(category: string, excludeId: string) {
+  noStore();
   const products = await prisma.product.findMany({
     where: { active: true, category, id: { not: excludeId } },
     take: 4,
@@ -108,6 +114,7 @@ export async function getRelatedProducts(category: string, excludeId: string) {
 }
 
 export async function getAllProductsAdmin() {
+  noStore();
   const products = await prisma.product.findMany({
     orderBy: { createdAt: "asc" },
   });
@@ -116,6 +123,7 @@ export async function getAllProductsAdmin() {
 
 // ─── Order queries ────────────────────────────────────────────────────────────
 export async function getAllOrdersAdmin() {
+  noStore();
   const orders = await prisma.order.findMany({
     include: { items: { include: { product: true } } },
     orderBy: { createdAt: "desc" },
@@ -124,6 +132,7 @@ export async function getAllOrdersAdmin() {
 }
 
 export async function getOrdersByUser(userId: string) {
+  noStore();
   const orders = await prisma.order.findMany({
     where: { userId },
     include: { items: { include: { product: true } } },
@@ -134,6 +143,7 @@ export async function getOrdersByUser(userId: string) {
 
 // ─── Admin stats ──────────────────────────────────────────────────────────────
 export async function getAdminStats() {
+  noStore();
   const [productCount, orderCount, revenueAgg, totalStock] = await Promise.all([
     prisma.product.count({ where: { active: true } }),
     prisma.order.count(),

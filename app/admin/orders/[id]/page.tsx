@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { formatPrice } from "@/lib/utils";
 import Badge from "@/components/ui/Badge";
 import { OrderStatus } from "@/types/order";
+import { unstable_noStore as noStore } from "next/cache";
 
 const STATUS_CONFIG: Record<OrderStatus, { label: string; variant: "gold" | "spice" | "green" | "red" }> = {
   pending: { label: "Pending", variant: "gold" },
@@ -20,6 +21,7 @@ export default async function AdminOrderDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  noStore();
   const { id } = await params;
   const order = await prisma.order.findUnique({
     where: { id },
