@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { OrderStatus } from "@/lib/generated/prisma/client";
+import { OrderStatus } from "@prisma/client";
 import { getVerifiedFirebaseUserId } from "@/lib/firebaseAdmin";
-import { Prisma } from "@/lib/generated/prisma/client";
+import { Prisma } from "@prisma/client";
 
 const toRs = (paise: number) => paise / 100;
 

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getVerifiedFirebaseUserId } from "@/lib/firebaseAdmin";
-import { Prisma } from "@/lib/generated/prisma/client";
+import { Prisma } from "@prisma/client";
 
 const toRs = (paise: number) => paise / 100;
 const toPaise = (rs: number) => Math.round(rs * 100);
