@@ -16,6 +16,9 @@ export type OrderStatus =
   | "delivered"
   | "cancelled";
 
+export type PaymentMethod = "cod" | "payu";
+export type PaymentStatus = "pending" | "success" | "failed";
+
 export interface Address {
   name: string;
   phone: string;
@@ -34,6 +37,11 @@ export interface Order {
   deliveryFee: number;
   total: number;
   status: OrderStatus;
+  paymentMethod?: PaymentMethod;
+  paymentStatus?: PaymentStatus;
+  paymentGateway?: string;
+  paymentTxnId?: string;
+  paymentRefId?: string;
   address: Address;
   createdAt: string;
   updatedAt: string;

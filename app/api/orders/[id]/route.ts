@@ -18,6 +18,11 @@ function mapOrder(o: DbOrder) {
     subtotal: toRs(o.subtotal),
     deliveryFee: toRs(o.deliveryFee),
     total: toRs(o.total),
+    paymentMethod: o.paymentMethod.toLowerCase(),
+    paymentStatus: o.paymentStatus.toLowerCase(),
+    paymentGateway: o.paymentGateway,
+    paymentTxnId: o.paymentTxnId,
+    paymentRefId: o.paymentRefId,
     address: {
       name: o.name,
       phone: o.phone,

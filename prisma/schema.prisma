@@ -57,6 +57,11 @@ model Order {
   deliveryFee Int         @default(0)
   total       Int         // in paise
   status      OrderStatus @default(PENDING)
+  paymentMethod PaymentMethod @default(COD)
+  paymentStatus PaymentStatus @default(PENDING)
+  paymentGateway String?
+  paymentTxnId  String?
+  paymentRefId  String?
   name        String
   phone       String
   line1       String
@@ -94,4 +99,15 @@ enum OrderStatus {
   SHIPPED
   DELIVERED
   CANCELLED
+}
+
+enum PaymentMethod {
+  COD
+  PAYU
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
 }

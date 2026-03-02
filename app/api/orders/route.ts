@@ -27,6 +27,11 @@ function mapOrder(o: DbOrder) {
       state: o.state,
       pincode: o.pincode,
     },
+    paymentMethod: o.paymentMethod.toLowerCase(),
+    paymentStatus: o.paymentStatus.toLowerCase(),
+    paymentGateway: o.paymentGateway,
+    paymentTxnId: o.paymentTxnId,
+    paymentRefId: o.paymentRefId,
     items: o.items.map((i) => ({
       productId: i.productId,
       productName: i.product.name,
@@ -91,6 +96,8 @@ export async function POST(request: Request) {
         subtotal: subtotalPaise,
         deliveryFee: deliveryFeePaise,
         total: totalPaise,
+        paymentMethod: "COD",
+        paymentStatus: "PENDING",
         items: {
           create: orderItems,
         },

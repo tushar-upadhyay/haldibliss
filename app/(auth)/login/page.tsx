@@ -33,7 +33,7 @@ export default function LoginPage() {
           "recaptcha-container",
           {
             size: "invisible",
-            callback: (response: any) => {
+            callback: (response: string) => {
               console.log("reCAPTCHA solved:", response);
             },
           },
@@ -67,7 +67,7 @@ export default function LoginPage() {
           Welcome Back
         </h1>
         <p className="text-sm text-spice-500 mb-7">
-          Enter your mobile number to receive a 4-digit OTP.
+          Enter your mobile number to receive a 6-digit OTP.
         </p>
 
         <div className="space-y-5">

@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { getFeaturedProducts } from "@/lib/queries";
+import { ArrowRight, MoveHorizontal } from "lucide-react";
+import { getProducts } from "@/lib/queries";
 import ProductCard from "./ProductCard";
 
 export default async function HeroSection() {
-  const goldenCollection = await getFeaturedProducts();
+  const goldenCollection = (await getProducts()).slice(0, 10);
   return (
-    <section className="min-h-[calc(100vh-5rem)] flex flex-col lg:flex-row">
+    <section className="flex flex-col">
 
       {/* Left — Hero Visual + Text */}
-      <div className="relative flex-1 flex flex-col justify-end bg-gradient-to-br from-spice-100 via-haldi-100 to-haldi-200 overflow-hidden min-h-[60vw] lg:min-h-0">
+      <div className="relative flex flex-col justify-center bg-gradient-to-br from-spice-100 via-haldi-100 to-haldi-200 overflow-hidden min-h-[calc(100vh-5rem)]">
 
         {/* Decorative circles */}
         <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-haldi-300/30 blur-3xl -translate-y-1/2 translate-x-1/2" />
@@ -25,38 +25,62 @@ export default async function HeroSection() {
           <div className="text-8xl md:text-9xl select-none">☕</div>
         </div>
 
-        {/* Text overlay */}
-        <div className="relative z-10 p-8 md:p-12 lg:p-16 pb-12 lg:pb-16">
-          <p className="text-xs font-bold tracking-[0.3em] uppercase text-spice-600 mb-3">
-            100% Organic · Ayurvedic · Farm-to-Table
-          </p>
-          <h1 className="font-heading font-black text-4xl md:text-5xl lg:text-6xl text-spice-900 leading-[1.1] mb-4 uppercase">
-            The Golden Path<br />to Wellness.
-          </h1>
-          <p className="text-sm md:text-base text-spice-600 mb-8 max-w-sm leading-relaxed">
-            Discover the ancient secrets of Haldi, Shilajit &amp; Ayurvedic elixirs for daily bliss.
-          </p>
-          <Link
-            href="/products"
-            className="inline-flex items-center gap-3 bg-spice-900 text-haldi-300 px-8 py-4 text-sm font-bold tracking-[0.2em] uppercase hover:bg-spice-800 transition-colors duration-200 active:scale-95"
-          >
-            [ Find Your Glow Now <ArrowRight className="w-4 h-4" /> ]
-          </Link>
+        {/* Centered content */}
+        <div className="relative z-10 w-full max-w-5xl mx-auto px-4 md:px-8">
+          <div className="bg-cream/70 backdrop-blur-sm border-2 border-haldi-200 rounded-3xl p-8 md:p-10 lg:p-12 text-center shadow-xl shadow-haldi-300/20">
+            <p className="text-xs font-bold tracking-[0.3em] uppercase text-spice-700 mb-4">
+              100% Organic · Ayurvedic · Farm-to-Table
+            </p>
+            <h1 className="font-heading font-black text-4xl md:text-5xl lg:text-6xl text-spice-900 leading-[1.05] mb-4 uppercase">
+              The Golden Path<br />to Wellness.
+            </h1>
+            <p className="text-sm md:text-base text-spice-700 mb-8 max-w-2xl mx-auto leading-relaxed">
+              Discover the ancient secrets of Haldi, Shilajit &amp; Ayurvedic elixirs for daily bliss.
+            </p>
+            <Link
+              href="/products"
+              className="inline-flex items-center gap-3 bg-spice-900 text-haldi-300 px-8 py-4 text-sm font-bold tracking-[0.2em] uppercase hover:bg-spice-800 transition-colors duration-200 active:scale-95"
+            >
+              [ Find Your Glow Now <ArrowRight className="w-4 h-4" /> ]
+            </Link>
+
+            <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs uppercase tracking-widest">
+              <div className="rounded-xl bg-white/70 border border-haldi-200 px-4 py-3 text-spice-700 font-semibold">
+                Small Farm Sourced
+              </div>
+              <div className="rounded-xl bg-white/70 border border-haldi-200 px-4 py-3 text-spice-700 font-semibold">
+                Lab-Tested Purity
+              </div>
+              <div className="rounded-xl bg-white/70 border border-haldi-200 px-4 py-3 text-spice-700 font-semibold">
+                Daily Ritual Friendly
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Right — Golden Collection */}
-      <div className="w-full lg:w-[420px] xl:w-[480px] bg-cream border-l border-haldi-200 flex flex-col">
-        <div className="px-6 pt-6 pb-3 border-b border-haldi-100">
+      {/* Products Below Hero */}
+      <div className="w-full bg-cream border-t border-haldi-200 flex flex-col">
+        <div className="px-6 pt-6 pb-3 border-b border-haldi-100 max-w-7xl mx-auto w-full">
           <h2 className="font-heading font-bold text-xl text-spice-900 tracking-wide text-center uppercase">
             Our Golden Collection
           </h2>
         </div>
-        <div className="flex-1 overflow-y-auto p-4">
-          <div className="grid grid-cols-2 gap-3">
+        <div className="p-4 max-w-7xl mx-auto w-full">
+          <div className="flex items-center justify-end mb-2 text-[10px] md:text-xs font-semibold uppercase tracking-widest text-spice-500">
+            <span className="inline-flex items-center gap-1.5">
+              <MoveHorizontal className="w-3.5 h-3.5" />
+              Swipe to explore
+            </span>
+          </div>
+          <div className="relative">
+            <div className="flex gap-3 md:gap-5 overflow-x-auto snap-x snap-mandatory pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {goldenCollection.map((product) => (
-              <ProductCard key={product.id} product={product} compact />
+              <div key={product.id} className="snap-start shrink-0 w-[62%] sm:w-[40%] md:w-[26%] lg:w-[21%]">
+                <ProductCard product={product} compact />
+              </div>
             ))}
+            </div>
           </div>
           <div className="mt-4 text-center">
             <Link

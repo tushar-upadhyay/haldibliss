@@ -9,10 +9,7 @@ import { cn } from "@/lib/utils";
 
 const navLinks = [
   { label: "Home", href: "/" },
-  { label: "Shop", href: "/products" },
-  { label: "Our Story", href: "/our-story" },
   { label: "Journey", href: "/journey" },
-  { label: "Bliss Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ];
 

@@ -10,13 +10,6 @@ import { getAuth, onAuthStateChanged } from "firebase/auth";
 
 const auth = getAuth();
 
-// Update the User type to include the token property
-interface User {
-  id: string;
-  phone: string;
-  token: string; // Added token property
-}
-
 export default function VerifyPage() {
   const router = useRouter();
   const { pendingPhone, setUser, setLoading, isLoading } = useAuthStore();
@@ -139,7 +132,7 @@ export default function VerifyPage() {
           Verify OTP
         </h1>
         <p className="text-sm text-spice-500 mb-2">
-          We sent a 4-digit code to
+          We sent a 6-digit code to
         </p>
         <p className="text-sm font-bold text-spice-900 mb-7">
           +91 {pendingPhone}

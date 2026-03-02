@@ -111,6 +111,32 @@ export default async function AdminOrderDetailPage({
       </div>
 
       <div className="bg-white rounded-2xl border-2 border-spice-100 p-6">
+        <h2 className="font-heading font-bold text-spice-900 uppercase mb-4">Payment Details</h2>
+        <div className="grid sm:grid-cols-2 gap-4 text-sm">
+          <div>
+            <p className="text-spice-500">Payment Method</p>
+            <p className="font-semibold text-spice-900">{order.paymentMethod}</p>
+          </div>
+          <div>
+            <p className="text-spice-500">Payment Status</p>
+            <p className="font-semibold text-spice-900">{order.paymentStatus}</p>
+          </div>
+          <div>
+            <p className="text-spice-500">Gateway</p>
+            <p className="font-semibold text-spice-900">{order.paymentGateway || "N/A"}</p>
+          </div>
+          <div>
+            <p className="text-spice-500">Gateway Reference</p>
+            <p className="font-semibold text-spice-900">{order.paymentRefId || "N/A"}</p>
+          </div>
+          <div className="sm:col-span-2">
+            <p className="text-spice-500">Transaction ID</p>
+            <p className="font-mono text-xs text-spice-700 break-all">{order.paymentTxnId || order.id}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-2xl border-2 border-spice-100 p-6">
         <h2 className="font-heading font-bold text-spice-900 uppercase mb-4 inline-flex items-center gap-2">
           <MapPin className="w-4 h-4 text-haldi-600" />
           Delivery Address

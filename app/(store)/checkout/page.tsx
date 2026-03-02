@@ -9,6 +9,9 @@ import Link from "next/link";
 import { auth } from "@/lib/firebase";
 
 type Step = "address" | "review" | "success";
+type PaymentMethod = "cod" | "payu";
+
+const PAYU_ENABLED = process.env.NEXT_PUBLIC_ENABLE_PAYU_PAYMENT === "true";
 
 const STATES = [
   "Andhra Pradesh", "Assam", "Bihar", "Chhattisgarh", "Delhi", "Goa", "Gujarat",
@@ -20,6 +23,7 @@ const STATES = [
 export default function CheckoutPage() {
   const { items, totalPrice, clearCart } = useCartStore();
   const [step, setStep] = useState<Step>("address");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
   const [loading, setLoading] = useState(false);
 
   const subtotal = totalPrice();
@@ -33,6 +37,16 @@ export default function CheckoutPage() {
   const set = (key: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
 
+  const checkoutPayload = {
+    deliveryFee,
+    address: form,
+    items: items.map(({ product, quantity }) => ({
+      productId: product.id,
+      quantity,
+      price: product.price,
+    })),
+  };
+
   const handlePlaceOrder = async () => {
     setLoading(true);
     try {
@@ -45,17 +59,7 @@ export default function CheckoutPage() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${idToken}`, // Attach Bearer token
         },
-        body: JSON.stringify({
-          subtotal,
-          deliveryFee,
-          total: subtotal + deliveryFee,
-          address: form,
-          items: items.map(({ product, quantity }) => ({
-            productId: product.id,
-            quantity,
-            price: product.price,
-          })),
-        }),
+        body: JSON.stringify(checkoutPayload),
       });
 
       if (!res.ok) throw new Error("Order failed");
@@ -67,6 +71,60 @@ export default function CheckoutPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleStartPayU = async () => {
+    setLoading(true);
+    try {
+      const idToken = await auth.currentUser?.getIdToken();
+      if (!idToken) throw new Error("User not authenticated");
+
+      const res = await fetch("/api/payments/payu/initiate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify(checkoutPayload),
+      });
+
+      const body = (await res.json()) as {
+        error?: string;
+        actionUrl?: string;
+        fields?: Record<string, string>;
+      };
+
+      if (!res.ok || !body.actionUrl || !body.fields) {
+        throw new Error(body.error || "Unable to initiate online payment.");
+      }
+
+      const formEl = document.createElement("form");
+      formEl.method = "POST";
+      formEl.action = body.actionUrl;
+
+      Object.entries(body.fields).forEach(([key, value]) => {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = key;
+        input.value = value;
+        formEl.appendChild(input);
+      });
+
+      document.body.appendChild(formEl);
+      formEl.submit();
+    } catch (error) {
+      console.error("Failed to initiate PayU:", error);
+      alert(error instanceof Error ? error.message : "Failed to start payment.");
+      setLoading(false);
+    }
+  };
+
+  const handleCheckoutAction = async () => {
+    if (PAYU_ENABLED && paymentMethod === "payu") {
+      await handleStartPayU();
+      return;
+    }
+    await handlePlaceOrder();
   };
 
   // Add a global fetch interceptor to include the Firebase ID token in every request
@@ -201,27 +259,59 @@ export default function CheckoutPage() {
                 {/* Payment */}
                 <div className="bg-white rounded-2xl p-6 border-2 border-spice-100">
                   <h2 className="font-heading font-bold text-spice-900 uppercase tracking-wide mb-4">Payment</h2>
-                  <div className="flex items-center gap-3 p-4 bg-haldi-50 rounded-xl border-2 border-haldi-400">
-                    <div className="w-4 h-4 rounded-full border-2 border-haldi-500 flex items-center justify-center">
-                      <div className="w-2 h-2 rounded-full bg-haldi-500" />
-                    </div>
-                    <span className="text-sm font-semibold text-spice-900">Cash on Delivery</span>
-                    <span className="ml-auto text-xs text-spice-500 bg-white px-2 py-1 rounded-full">Available</span>
+                  <div className="space-y-3">
+                    {PAYU_ENABLED && (
+                      <button
+                        onClick={() => setPaymentMethod("payu")}
+                        className={`w-full text-left flex items-center gap-3 p-4 rounded-xl border-2 transition-colors ${
+                          paymentMethod === "payu"
+                            ? "bg-haldi-50 border-haldi-400"
+                            : "bg-white border-spice-200 hover:border-haldi-300"
+                        }`}
+                      >
+                        <div className="w-4 h-4 rounded-full border-2 border-haldi-500 flex items-center justify-center">
+                          {paymentMethod === "payu" && <div className="w-2 h-2 rounded-full bg-haldi-500" />}
+                        </div>
+                        <span className="text-sm font-semibold text-spice-900">Pay Online (PayU)</span>
+                        <span className="ml-auto text-xs text-spice-500 bg-white px-2 py-1 rounded-full">Test Mode</span>
+                      </button>
+                    )}
+
+                    <button
+                      onClick={() => setPaymentMethod("cod")}
+                      className={`w-full text-left flex items-center gap-3 p-4 rounded-xl border-2 transition-colors ${
+                        paymentMethod === "cod"
+                          ? "bg-haldi-50 border-haldi-400"
+                          : "bg-white border-spice-200 hover:border-haldi-300"
+                      }`}
+                    >
+                      <div className="w-4 h-4 rounded-full border-2 border-haldi-500 flex items-center justify-center">
+                        {paymentMethod === "cod" && <div className="w-2 h-2 rounded-full bg-haldi-500" />}
+                      </div>
+                      <span className="text-sm font-semibold text-spice-900">Cash on Delivery</span>
+                      <span className="ml-auto text-xs text-spice-500 bg-white px-2 py-1 rounded-full">Available</span>
+                    </button>
                   </div>
-                  <p className="text-xs text-spice-400 mt-3">More payment options coming soon (UPI, Cards, Net Banking)</p>
+                  {!PAYU_ENABLED && (
+                    <p className="text-xs text-spice-400 mt-3">
+                      Online payment is currently disabled. Enable
+                      <span className="font-semibold"> NEXT_PUBLIC_ENABLE_PAYU_PAYMENT=true </span>
+                      to activate PayU.
+                    </p>
+                  )}
                 </div>
 
                 <button
-                  onClick={handlePlaceOrder}
+                  onClick={handleCheckoutAction}
                   disabled={loading}
                   className="w-full bg-haldi-500 text-spice-900 py-4 rounded-full font-bold text-sm uppercase tracking-widest hover:bg-haldi-600 transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
                 >
                   {loading ? (
                     <span className="flex items-center gap-2">
                       <span className="w-4 h-4 border-2 border-spice-900 border-t-transparent rounded-full animate-spin" />
-                      Placing Order...
+                      Processing...
                     </span>
-                  ) : "Place Order"}
+                  ) : PAYU_ENABLED && paymentMethod === "payu" ? "Proceed to Pay" : "Place Order"}
                 </button>
               </div>
             )}

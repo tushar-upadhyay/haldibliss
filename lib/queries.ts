@@ -44,6 +44,11 @@ function mapOrder(o: DbOrder): Order {
     deliveryFee: toRs(o.deliveryFee),
     total: toRs(o.total),
     status: o.status.toLowerCase() as Order["status"],
+    paymentMethod: o.paymentMethod.toLowerCase() as Order["paymentMethod"],
+    paymentStatus: o.paymentStatus.toLowerCase() as Order["paymentStatus"],
+    paymentGateway: o.paymentGateway ?? undefined,
+    paymentTxnId: o.paymentTxnId ?? undefined,
+    paymentRefId: o.paymentRefId ?? undefined,
     address: {
       name: o.name,
       phone: o.phone,
